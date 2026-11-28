@@ -2,7 +2,7 @@
 
 Projeto de TCC (Sistemas de Informação) de um bot para WhatsApp focado no auxílio à contagem de carboidratos e cálculo de dose de insulina bolus para pessoas com diabetes.
 
-A ideia do projeto é permitir que o paciente envie o que vai comer por mensagem de texto normal (por exemplo, *"2 fatias de pão com ovo e um copo de leite"*) e receba o cálculo estimado de carboidratos da refeição junto com a sugestão de unidades de insulina, com base nos parâmetros passados pelo médico dele (RIC, Fator de Sensibilidade e Glicemia Alvo).
+A ideia do projeto é permitir que o usuário envie o que vai comer por mensagem de texto normal (por exemplo, *"2 fatias de pão com ovo e um copo de leite"*) e receba o cálculo estimado de carboidratos da refeição junto com a sugestão de unidades de insulina, com base nos parâmetros passados pelo médico dele (RIC, Fator de Sensibilidade e Glicemia Alvo).
 
 ## Tecnologias
 
@@ -18,7 +18,7 @@ A ideia do projeto é permitir que o paciente envie o que vai comer por mensagem
 
 ### Pré-requisitos
 - .NET 10 SDK
-- Docker Desktop
+- Docker Desktop (precisa estar aberto e rodando)
 
 ### Passo a passo
 
@@ -27,23 +27,34 @@ A ideia do projeto é permitir que o paciente envie o que vai comer por mensagem
 cp .env.example .env
 ```
 
-2. Preencha no `.env` as credenciais do banco e as chaves das APIs (Gemini, USDA e Evolution API).
+2. Preencha no arquivo `.env` a chave `GEMINI_API_KEY` (e `USDA_API_KEY`). As configurações locais do banco PostgreSQL e da Evolution API já vêm preenchidas com valores padrão compatíveis com o Docker Compose.
 
-3. Suba o banco de dados PostgreSQL e a Evolution API via Docker:
+3. Na raiz do projeto, suba os containers do PostgreSQL, Redis e Evolution API:
 ```bash
 docker compose up -d
 ```
 
-4. Entre na pasta da API e rode o projeto:
+4. Entre na pasta `api` e inicie a aplicação:
 ```bash
 cd api
 dotnet run
 ```
-Ao iniciar pela primeira vez, a API já roda as migrations e faz o seed automático da tabela TACO no banco.
+A API subirá em `http://localhost:5000`. Ao iniciar pela primeira vez, ela aplica as migrations automaticamente, popula a tabela TACO no PostgreSQL e cria a instância `diabetes-bot` na Evolution API.
 
-## Testes
+### Como testar a API
 
-Para rodar os testes unitários:
+- **Verificar status da API e do banco:** acesse `http://localhost:5000/` no navegador.
+- **Testar as respostas do bot via HTTP (sem precisar conectar um WhatsApp):** envie um `POST` para `http://localhost:5000/webhook/whatsapp/simular` (ou use os exemplos prontos no arquivo `api/DiabetesBot.http`):
+```json
+{
+  "telefone": "5547999999999",
+  "mensagem": "Oi"
+}
+```
+
+## Testes Unitários
+
+Para rodar a suíte de testes unitários (não requer Docker nem chaves de API):
 ```bash
 dotnet test
 ```

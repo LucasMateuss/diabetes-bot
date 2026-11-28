@@ -7,7 +7,7 @@ namespace DiabetesBot.Services;
 
 public class GeminiService : IGeminiService
 {
-    private readonly Client _client;
+    private readonly Client? _client;
     private readonly ILogger<GeminiService> _logger;
 
     private const string ModelName = "gemini-2.5-flash";
@@ -85,14 +85,25 @@ Saída: [{""alimento"": ""Magic Toast"", ""nome_exibicao"": ""Torrada Magic Toas
     {
         _logger = logger;
 
-        var apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY")
-            ?? throw new InvalidOperationException("GEMINI_API_KEY não configurado.");
-
-        _client = new Client(apiKey: apiKey);
+        var apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
+        if (!string.IsNullOrWhiteSpace(apiKey) && apiKey != "sua_chave_gemini")
+        {
+            _client = new Client(apiKey: apiKey);
+        }
+        else
+        {
+            _logger.LogWarning("GEMINI_API_KEY não configurada no arquivo .env. Configure uma chave válida para interpretação de refeições.");
+        }
     }
 
     public async Task<List<FoodItem>> ParseFoodDescriptionAsync(string userMessage)
     {
+        if (_client == null)
+        {
+            _logger.LogError("Tentativa de analisar refeição sem GEMINI_API_KEY configurada no .env.");
+            return new List<FoodItem>();
+        }
+
         try
         {
             var fullPrompt = $"{SystemPrompt}\n\nEntrada do usuário: \"{userMessage}\"";

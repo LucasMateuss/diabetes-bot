@@ -1,6 +1,23 @@
-@DiabetesBot_HostAddress = http://localhost:5250
+@DiabetesBot_HostAddress = http://localhost:5000
 
-GET {{DiabetesBot_HostAddress}}/weatherforecast/
+### 1. Verificar status da API e conexão com o banco PostgreSQL (Tabela TACO)
+GET {{DiabetesBot_HostAddress}}/
 Accept: application/json
 
-###
+### 2. Simular conversa com o Bot sem precisar de celular no WhatsApp (1º envio: inicia cadastro)
+POST {{DiabetesBot_HostAddress}}/webhook/whatsapp/simular
+Content-Type: application/json
+
+{
+  "telefone": "5547999999999",
+  "mensagem": "Oi"
+}
+
+### 3. Simular cálculo de refeição (após concluir o cadastro do número acima)
+POST {{DiabetesBot_HostAddress}}/webhook/whatsapp/simular
+Content-Type: application/json
+
+{
+  "telefone": "5547999999999",
+  "mensagem": "pão francês com 2 ovos e 1 copo de leite"
+}

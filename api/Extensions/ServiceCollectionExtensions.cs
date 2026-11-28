@@ -11,9 +11,9 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddDatabase(this IServiceCollection services)
     {
-        var dbUser = Environment.GetEnvironmentVariable("DB_USER");
-        var dbPass = Environment.GetEnvironmentVariable("DB_PASSWORD");
-        var dbName = Environment.GetEnvironmentVariable("DB_NAME");
+        var dbUser = Environment.GetEnvironmentVariable("DB_USER") ?? "postgres";
+        var dbPass = Environment.GetEnvironmentVariable("DB_PASSWORD") ?? "diabetes_bot";
+        var dbName = Environment.GetEnvironmentVariable("DB_NAME") ?? "diabetes_bot";
 
         var connectionString = $"Host=localhost;Port=5432;Database={dbName};Username={dbUser};Password={dbPass}";
 
@@ -28,10 +28,12 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient<IWhatsAppService, WhatsAppService>(client =>
         {
             var baseUrl = Environment.GetEnvironmentVariable("EVOLUTION_API_URL") ?? "http://localhost:8080";
-            var instanceToken = Environment.GetEnvironmentVariable("EVOLUTION_INSTANCE_TOKEN") ?? string.Empty;
+            var apiKey = Environment.GetEnvironmentVariable("EVOLUTION_API_KEY")
+                         ?? Environment.GetEnvironmentVariable("EVOLUTION_INSTANCE_TOKEN")
+                         ?? "minha_chave_secreta_tcc";
 
             client.BaseAddress = new Uri(baseUrl);
-            client.DefaultRequestHeaders.Add("apikey", instanceToken);
+            client.DefaultRequestHeaders.Add("apikey", apiKey);
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         });
 

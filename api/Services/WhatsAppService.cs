@@ -9,17 +9,21 @@ public class WhatsAppService : IWhatsAppService
     private readonly HttpClient _httpClient;
     private readonly string _instanceName;
     private readonly ILogger<WhatsAppService> _logger;
+    private readonly List<string> _sentMessages = new();
+
+    public IReadOnlyList<string> SentMessages => _sentMessages;
 
     public WhatsAppService(HttpClient httpClient, ILogger<WhatsAppService> logger)
     {
         _httpClient = httpClient;
         _logger = logger;
-        _instanceName = Environment.GetEnvironmentVariable("EVOLUTION_INSTANCE_NAME")
-            ?? throw new InvalidOperationException("EVOLUTION_INSTANCE_NAME não configurado.");
+        _instanceName = Environment.GetEnvironmentVariable("EVOLUTION_INSTANCE_NAME") ?? "diabetes-bot";
     }
 
     public async Task SendTextMessageAsync(string toPhoneNumber, string message)
     {
+        _sentMessages.Add(message);
+
         var cleanNumber = toPhoneNumber.Replace("@s.whatsapp.net", "");
         var url = $"/message/sendText/{_instanceName}";
 
@@ -39,16 +43,15 @@ public class WhatsAppService : IWhatsAppService
             if (!response.IsSuccessStatusCode)
             {
                 var responseBody = await response.Content.ReadAsStringAsync();
-                _logger.LogError(
-                    "Falha ao enviar mensagem via Evolution API. Status: {StatusCode}, Body: {Body}",
+                _logger.LogWarning(
+                    "Não foi possível entregar a mensagem na Evolution API (verifique se o WhatsApp está conectado). Status: {StatusCode}, Body: {Body}",
                     response.StatusCode,
                     responseBody);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Exceção ao enviar mensagem para {Phone}.", cleanNumber);
-            throw;
+            _logger.LogWarning(ex, "Evolution API indisponível no momento para envio ao número {Phone}.", cleanNumber);
         }
     }
 }
